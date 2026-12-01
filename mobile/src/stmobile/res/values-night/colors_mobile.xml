@@ -37,27 +37,27 @@
     <color name="dialog_hint_color">#33FFFFFF</color>
     <color name="dialog_proxy_hint_color">#80FFFFFF</color>
 
-    <!-- MEETUBE(glass): glass tint, 14% white hairline, 14% white lit tab. -->
-    <color name="meetube_glass_tint">#66000000</color>
+    <!-- YouGram / MeeTube Glassy Frost: icy specular rim & luminous frost tint -->
+    <color name="meetube_glass_tint">#66060C16</color>
     <!-- MEETUBE(stats): a milky frost over a blurred page, for a card on the greeting's glass. -->
-    <color name="meetube_frost_tint">#2EFFFFFF</color>
-    <color name="meetube_youtube_nav_tint">#C70A0A0A</color>
-    <color name="meetube_glass_button">#66000000</color>
-    <color name="meetube_watch_card">#17FFFFFF</color>
+    <color name="meetube_frost_tint">#36E8F6FF</color>
+    <color name="meetube_youtube_nav_tint">#C7080D16</color>
+    <color name="meetube_glass_button">#6608101C</color>
+    <color name="meetube_watch_card">#1CFFFFFF</color>
     <!-- MEETUBE(issue #250): dark like the rest of the app's glass, not a white lift. -->
-    <color name="meetube_search_glass_tint">#66000000</color>
-    <color name="meetube_dialog_glass_tint">#A6000000</color>
-    <color name="meetube_greet_glass_tint">#66000000</color>
+    <color name="meetube_search_glass_tint">#6608101C</color>
+    <color name="meetube_dialog_glass_tint">#A6060C16</color>
+    <color name="meetube_greet_glass_tint">#6608101C</color>
     <!-- MEETUBE(glass): a pill on a frosted sheet ("Add a comment"): a see-through lift. -->
-    <color name="meetube_glass_pill_tint">#1FFFFFFF</color>
+    <color name="meetube_glass_pill_tint">#24FFFFFF</color>
     <!-- A frosted sheet's tint over the blurred page: dark glass, as the search bar and dialogs (the grey surface at 78% read as milk). -->
-    <color name="meetube_sheet_glass">#A6000000</color>
-    <color name="meetube_glass_fill">#17FFFFFF</color>
-    <color name="meetube_glass_stroke">#24FFFFFF</color>
+    <color name="meetube_sheet_glass">#A6060C16</color>
+    <color name="meetube_glass_fill">#1CFFFFFF</color>
+    <color name="meetube_glass_stroke">#33D8F3FF</color>
     <!-- MEETUBE(glass): the lit rim and top sheen of glass with nothing to blur (sheets, icon circles). -->
-    <color name="meetube_glass_rim">#3DFFFFFF</color>
-    <color name="meetube_glass_sheen">#1AFFFFFF</color>
-    <color name="meetube_glass_selected">#24FFFFFF</color>
+    <color name="meetube_glass_rim">#52E0F7FF</color>
+    <color name="meetube_glass_sheen">#24FFFFFF</color>
+    <color name="meetube_glass_selected">#2964D2FF</color>
     <color name="meetube_nav_inactive">#ADFFFFFF</color>
     <color name="meetube_nav_bloom_plain">#FFFFFFFF</color>
     <!-- MEETUBE(glass): the frosted top bar - the page colour at ~75%. -->
