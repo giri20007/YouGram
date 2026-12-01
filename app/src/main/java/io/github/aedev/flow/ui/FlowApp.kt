@@ -12,6 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -79,8 +80,13 @@ import io.github.aedev.flow.ui.screens.settings.wellbeing.TimesUpLaunchEffect
 import io.github.aedev.flow.ui.screens.sync.linked.LinkedSyncAlerts
 import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
 import io.github.aedev.flow.ui.screens.update.UpdateLaunchEffect
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.LocalFrostHazeState
 import io.github.aedev.flow.ui.theme.ThemeMode
 import io.github.aedev.flow.ui.theme.ThemeVariant
+import io.github.aedev.flow.ui.theme.frostAmbientBackdrop
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import io.github.aedev.flow.ui.utils.rememberPowerSaveMode
 import io.github.aedev.flow.ui.utils.rememberTouchExplorationEnabled
 import kotlinx.coroutines.flow.first
@@ -240,7 +246,19 @@ fun FlowApp(
         }
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val frostGlassEnabled = LocalFrostGlassEnabled.current
+    val frostHazeState = rememberHazeState()
+
+    CompositionLocalProvider(LocalFrostHazeState provides frostHazeState) {
+    BoxWithConstraints(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .frostAmbientBackdrop(
+                    enabled = frostGlassEnabled && !isInPipMode,
+                    baseBackground = MaterialTheme.colorScheme.background,
+                ),
+    ) {
         val density = LocalDensity.current
         val screenHeightPx = constraints.maxHeight.toFloat()
 
@@ -433,10 +451,10 @@ fun FlowApp(
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor =
-                        if (isInPipMode) {
-                            androidx.compose.ui.graphics.Color.Black
-                        } else {
-                            androidx.compose.material3.MaterialTheme.colorScheme.background
+                        when {
+                            isInPipMode -> Color.Black
+                            frostGlassEnabled -> Color.Transparent
+                            else -> MaterialTheme.colorScheme.background
                         },
                     // Pages run under the bottom chrome and clear it themselves through LocalFlowBottomInsets.
                     contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
@@ -458,6 +476,7 @@ fun FlowApp(
                     Box(
                         modifier =
                             Modifier
+                                .then(if (frostGlassEnabled) Modifier.hazeSource(state = frostHazeState) else Modifier)
                                 .padding(if (isInPipMode) PaddingValues(0.dp) else contentPadding)
                                 .nestedScroll(navScrollState.nestedScrollConnection),
                     ) {
@@ -596,5 +615,6 @@ fun FlowApp(
             enabled = needsOnboarding == false && !isInPipMode && !playerVisible,
             onNavigateToDonations = { navController.navigate("donations") },
         )
+    }
     }
 }

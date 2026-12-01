@@ -21,10 +21,12 @@ import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.ui.components.musicplayer.lyrics.LyricsCoverLayer
 import io.github.aedev.flow.ui.components.musicplayer.lyrics.rememberLyricsCover
 import io.github.aedev.flow.ui.components.shared.MediaMiniBarDefaults
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 import io.github.aedev.flow.ui.theme.MusicPlayerTrueBlack
 import io.github.aedev.flow.ui.theme.PlayerScrimContent
 import io.github.aedev.flow.ui.theme.PlayerScrimContentSecondary
 import io.github.aedev.flow.ui.theme.PlayerScrimImmersiveBackdrop
+import io.github.aedev.flow.ui.theme.frostGlassPanel
 
 private val OutlineWidth = 1.dp
 
@@ -66,9 +68,15 @@ internal fun MiniBarSurface(
                 }
             }
         }
+    val frostGlass = LocalFrostGlassEnabled.current
+    val miniBarShape = RoundedCornerShape(MediaMiniBarDefaults.CornerRadius)
     val paint =
         when (style) {
-            MiniBarBackground.TINTED, MiniBarBackground.COVER_COLOURS -> {
+            MiniBarBackground.TINTED -> {
+                if (frostGlass) Modifier.frostGlassPanel(shape = miniBarShape, surfaceAlpha = 0.50f) else Modifier
+            }
+
+            MiniBarBackground.COVER_COLOURS -> {
                 Modifier
             }
 
@@ -77,7 +85,11 @@ internal fun MiniBarSurface(
             }
 
             MiniBarBackground.APP_THEME -> {
-                Modifier.background(appScheme.surfaceContainerHigh)
+                if (frostGlass) {
+                    Modifier.frostGlassPanel(shape = miniBarShape, surfaceAlpha = 0.56f)
+                } else {
+                    Modifier.background(appScheme.surfaceContainerHigh)
+                }
             }
 
             MiniBarBackground.BLACK -> {
@@ -85,9 +97,13 @@ internal fun MiniBarSurface(
             }
 
             MiniBarBackground.OUTLINED -> {
-                Modifier
-                    .background(appScheme.surface)
-                    .border(OutlineWidth, appScheme.outlineVariant, RoundedCornerShape(MediaMiniBarDefaults.CornerRadius))
+                if (frostGlass) {
+                    Modifier.frostGlassPanel(shape = miniBarShape, surfaceAlpha = 0.48f)
+                } else {
+                    Modifier
+                        .background(appScheme.surface)
+                        .border(OutlineWidth, appScheme.outlineVariant, miniBarShape)
+                }
             }
         }
     Box(modifier = modifier.fillMaxSize().then(paint)) {

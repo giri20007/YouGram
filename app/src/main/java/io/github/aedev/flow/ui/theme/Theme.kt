@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontFamily
  */
 enum class ThemeMode {
     SYSTEM,
+    FROST_GLASS,
     DARK,
     MONOCHROME,
     CATPPUCCIN,
@@ -166,6 +167,16 @@ fun FlowTheme(
     fontFamily: FontFamily = FlowFontFamily,
     content: @Composable () -> Unit,
 ) {
+    val effectiveSlot =
+        resolveFlowThemeSlot(
+            isSystemDark = isSystemInDarkTheme(),
+            themeMode = themeMode,
+            themeVariant = themeVariant,
+            systemLightThemeMode = systemLightThemeMode,
+            systemDarkThemeMode = systemDarkThemeMode,
+            systemDarkThemeVariant = systemDarkThemeVariant,
+        )
+
     val colorScheme =
         resolveFlowColorScheme(
             context = LocalContext.current,
@@ -189,7 +200,12 @@ fun FlowTheme(
             creatorHeart = YouTubeRed,
         )
 
-    CompositionLocalProvider(LocalExtendedColors provides extendedColors) {
+    val frostGlassEnabled = effectiveSlot.mode == ThemeMode.FROST_GLASS
+
+    CompositionLocalProvider(
+        LocalExtendedColors provides extendedColors,
+        LocalFrostGlassEnabled provides frostGlassEnabled,
+    ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),

@@ -28,6 +28,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -58,6 +59,7 @@ import io.github.aedev.flow.ui.components.rememberFeedGridLayout
 import io.github.aedev.flow.ui.components.shared.FlowPullToRefreshBox
 import io.github.aedev.flow.ui.components.shared.card.LocalVideoCardThumbnailOverlay
 import io.github.aedev.flow.ui.screens.home.chips.HomeChipRow
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 import io.github.aedev.flow.ui.utils.reachUnderStatusBar
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -79,6 +81,7 @@ fun HomeScreen(
     onOpenShortsFeed: () -> Unit = {},
     onPlayMix: (videos: List<Video>, title: String) -> Unit = { _, _ -> },
     onOpenDownloads: (() -> Unit)? = null,
+    onSwitchToMusic: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -137,7 +140,13 @@ fun HomeScreen(
     val haptic = LocalHapticFeedback.current
     val homeLabel = stringResource(R.string.nav_home)
     val deepFlowLabel = stringResource(R.string.deep_flow_mode_title)
-    val reselectHome: () -> Unit = { TabScrollEventBus.emitScrollToTop(FlowTab.Home.route) }
+    val reselectHome: () -> Unit = {
+        if (onSwitchToMusic != null) {
+            onSwitchToMusic()
+        } else {
+            TabScrollEventBus.emitScrollToTop(FlowTab.Home.route)
+        }
+    }
     val toggleDeepFlow: () -> Unit = {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         coroutineScope.launch { DeepFlowManager.toggle(context) }
@@ -147,6 +156,7 @@ fun HomeScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize().reachUnderStatusBar(),
+        containerColor = if (LocalFrostGlassEnabled.current) Color.Transparent else MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         snackbarHost = {
             SnackbarHost(snackbarHostState, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current))

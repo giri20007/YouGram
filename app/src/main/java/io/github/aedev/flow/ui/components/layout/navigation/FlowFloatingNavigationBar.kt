@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -36,7 +37,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -56,6 +60,8 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.NavBarLabels
 import io.github.aedev.flow.data.local.NavBarLook
 import io.github.aedev.flow.ui.components.shared.MediaMiniBarDefaults
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.frostGlassPill
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -156,9 +162,18 @@ internal fun FlowFloatingNavigationBar(
                 .padding(bottom = FloatingToolbarDefaults.ScreenOffset),
         contentAlignment = Alignment.BottomStart,
     ) {
+        val frostGlass = LocalFrostGlassEnabled.current
+        val toolbarColors =
+            if (frostGlass) {
+                FloatingToolbarDefaults.standardFloatingToolbarColors(
+                    toolbarContainerColor = Color.Transparent,
+                )
+            } else {
+                FloatingToolbarDefaults.standardFloatingToolbarColors()
+            }
         HorizontalFloatingToolbar(
             expanded = true,
-            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
+            colors = toolbarColors,
             // Items bring their own height; the toolbar's vertical padding would make the bar taller than 64 dp.
             contentPadding = PaddingValues(horizontal = sidePadding),
             modifier =
@@ -174,7 +189,13 @@ internal fun FlowFloatingNavigationBar(
                         scaleX = scrubScale
                         scaleY = scrubScale
                         transformOrigin = TransformOrigin(0.5f, 1f)
-                    },
+                    }.then(
+                        if (frostGlass) {
+                            Modifier.frostGlassPill(shape = CircleShape)
+                        } else {
+                            Modifier
+                        },
+                    ),
         ) {
             FloatingNavRow(
                 slots = slots,
@@ -237,7 +258,14 @@ private fun FloatingNavRow(
     val currentGeometry by rememberUpdatedState(geometry)
     val ltr by rememberUpdatedState(LocalLayoutDirection.current == LayoutDirection.Ltr)
     val currentSelect by rememberUpdatedState(onSelect)
-    val indicatorColor = colors.selectedIndicatorColor
+    val frostGlass = LocalFrostGlassEnabled.current
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val indicatorColor =
+        if (frostGlass) {
+            primaryColor.copy(alpha = 0.24f)
+        } else {
+            colors.selectedIndicatorColor
+        }
     val belowNames = geometry.names == FloatingNavNames.BELOW
 
     Layout(
@@ -280,12 +308,51 @@ private fun FloatingNavRow(
                         end = size.width - start
                         start = mirroredStart
                     }
+                    if (frostGlass) {
+                        val pillWidth = end - start
+                        val center = Offset(start + pillWidth / 2f, top + height / 2f)
+                        val glowRadius = maxOf(pillWidth, height) * 1.15f
+                        drawCircle(
+                            brush =
+                                Brush.radialGradient(
+                                    colors =
+                                        listOf(
+                                            primaryColor.copy(alpha = 0.36f),
+                                            primaryColor.copy(alpha = 0.12f),
+                                            Color.Transparent,
+                                        ),
+                                    center = center,
+                                    radius = glowRadius,
+                                ),
+                            radius = glowRadius,
+                            center = center,
+                        )
+                    }
                     drawRoundRect(
                         color = indicatorColor,
                         topLeft = Offset(start, top),
                         size = Size(end - start, height),
                         cornerRadius = CornerRadius(height / 2f),
                     )
+                    if (frostGlass) {
+                        drawRoundRect(
+                            brush =
+                                Brush.linearGradient(
+                                    colors =
+                                        listOf(
+                                            Color.White.copy(alpha = 0.45f),
+                                            primaryColor.copy(alpha = 0.28f),
+                                            Color.White.copy(alpha = 0.10f),
+                                        ),
+                                    start = Offset(start, top),
+                                    end = Offset(end, top + height),
+                                ),
+                            topLeft = Offset(start, top),
+                            size = Size(end - start, height),
+                            cornerRadius = CornerRadius(height / 2f),
+                            style = Stroke(width = 1.dp.toPx()),
+                        )
+                    }
                 }.pointerInput(scrub) {
                     if (!scrub) return@pointerInput
                     awaitEachGesture {

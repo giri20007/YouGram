@@ -116,6 +116,11 @@ fun NavGraphBuilder.flowAppGraph(
             },
             onPlayMix = { videos, title -> playerViewModel.playPlaylist(videos, 0, title, false) },
             onOpenDownloads = openDownloads,
+            onSwitchToMusic = {
+                navController.navigate(FlowTab.Music.route) {
+                    launchSingleTop = true
+                }
+            },
             viewModel = homeViewModel,
         )
     }

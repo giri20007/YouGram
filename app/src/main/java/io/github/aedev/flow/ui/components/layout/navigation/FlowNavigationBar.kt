@@ -16,9 +16,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.NavBarLabels
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.frostGlassPanel
 import io.github.aedev.flow.ui.utils.LocalWindowSizeClass
 import io.github.aedev.flow.ui.utils.isMediumWidth
 
@@ -40,9 +44,21 @@ internal fun FlowNavigationBar(
     val iconPosition = if (horizontalItems) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top
     val (barTabs, overflowTabs) = splitTabsForOverflow(tabs, MAX_BAR_TABS)
 
+    val frostGlass = LocalFrostGlassEnabled.current
     ShortNavigationBar(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
+        modifier =
+            modifier.then(
+                if (frostGlass) {
+                    Modifier.frostGlassPanel(
+                        shape = RectangleShape,
+                        surfaceAlpha = 0.54f,
+                        strongBorder = false,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
+        containerColor = if (frostGlass) Color.Transparent else MaterialTheme.colorScheme.surface,
         arrangement =
             if (horizontalItems) ShortNavigationBarArrangement.Centered else ShortNavigationBarArrangement.EqualWeight,
     ) {

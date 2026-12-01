@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -21,8 +22,10 @@ import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarStack
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.components.shared.videoMetadataLine
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 import io.github.aedev.flow.ui.theme.cardTitle
 import io.github.aedev.flow.ui.theme.cardTitleSmall
+import io.github.aedev.flow.ui.theme.frostGlassCard
 
 /**
  * The thumbnail across the full width with the details beneath: feeds and grids. A dense card has no
@@ -44,18 +47,27 @@ internal fun VideoCardStacked(
     val cardPreferences = LocalVideoCardPreferences.current
     val actions = LocalVideoCardActions.current
     val dense = density == VideoCardDensity.Dense
+    val frostGlass = LocalFrostGlassEnabled.current && !fullBleed
+    val frostCardShape = RoundedCornerShape(if (dense) 16.dp else 20.dp)
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
+                .then(if (useInternalPadding) Modifier.padding(horizontal = density.inset) else Modifier)
+                .then(if (frostGlass) Modifier.frostGlassCard(shape = frostCardShape) else Modifier)
                 .videoCardClickable(state, onClick)
-                .then(if (useInternalPadding) Modifier.padding(horizontal = density.inset) else Modifier),
+                .then(if (frostGlass) Modifier.padding(if (dense) 6.dp else 10.dp) else Modifier),
     ) {
         VideoCardThumbnail(
             state = state,
             isUpcoming = video.isUpcoming,
-            shape = stackedThumbnailShape(dense, fullBleed),
+            shape =
+                if (frostGlass) {
+                    RoundedCornerShape(if (dense) 11.dp else 14.dp)
+                } else {
+                    stackedThumbnailShape(dense, fullBleed)
+                },
             modifier = Modifier.fillMaxWidth(),
         )
 

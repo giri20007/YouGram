@@ -6,10 +6,12 @@
 
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material3.Icon
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.theme.ArtworkLiveBadge
 import io.github.aedev.flow.ui.theme.ArtworkScrimContent
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 import io.github.aedev.flow.ui.theme.artworkScrim
 import io.github.aedev.flow.utils.formatDuration
 
@@ -86,11 +89,13 @@ fun MediaTextBadge(
     contentColor: Color = ArtworkScrimContent,
     leadingIcon: ImageVector? = null,
 ) {
+    val frostGlass = LocalFrostGlassEnabled.current
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.extraSmall,
+        shape = if (frostGlass) RoundedCornerShape(8.dp) else MaterialTheme.shapes.extraSmall,
         color = containerColor,
         contentColor = contentColor,
+        border = if (frostGlass) BorderStroke(0.75.dp, Color.White.copy(alpha = 0.28f)) else null,
     ) {
         Row(
             modifier =

@@ -1,25 +1,35 @@
 package io.github.aedev.flow.ui.screens.home.chips
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.components.shared.FlowFilterChip
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.frostGlassBorder
 
 private val ChipRowHeight = 48.dp
 private val ChipRowPadding = 12.dp
 private val ChipSpacing = 8.dp
+private val GlassTrackShape = RoundedCornerShape(18.dp)
 
 /** The chips above the feed. They ride in Home's scroll-away header, so they move with the top bar. */
 @Composable
@@ -28,24 +38,39 @@ internal fun HomeChipRow(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyRow(
-        modifier =
+    val frostGlass = LocalFrostGlassEnabled.current
+    val trackModifier =
+        if (frostGlass) {
             modifier
                 .fillMaxWidth()
-                .height(ChipRowHeight),
-        contentPadding = PaddingValues(horizontal = ChipRowPadding),
-        horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items(state.chips, key = { it.key }) { chip ->
-            val label = chip.label()
-            val description = stringResource(R.string.home_chip_description, label)
-            FlowFilterChip(
-                label = label,
-                selected = chip.key == state.selected,
-                onClick = { onSelect(chip.key) },
-                modifier = Modifier.semantics { contentDescription = description },
-            )
+                .padding(horizontal = ChipRowPadding, vertical = 4.dp)
+                .height(ChipRowHeight)
+                .clip(GlassTrackShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.36f), GlassTrackShape)
+                .border(frostGlassBorder(strong = false), GlassTrackShape)
+        } else {
+            modifier
+                .fillMaxWidth()
+                .height(ChipRowHeight)
+        }
+
+    Box(modifier = trackModifier, contentAlignment = Alignment.CenterStart) {
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = if (frostGlass) 8.dp else ChipRowPadding),
+            horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(state.chips, key = { it.key }) { chip ->
+                val label = chip.label()
+                val description = stringResource(R.string.home_chip_description, label)
+                FlowFilterChip(
+                    label = label,
+                    selected = chip.key == state.selected,
+                    onClick = { onSelect(chip.key) },
+                    modifier = Modifier.semantics { contentDescription = description },
+                )
+            }
         }
     }
 }

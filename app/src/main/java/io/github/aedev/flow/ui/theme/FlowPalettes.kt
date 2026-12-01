@@ -14,6 +14,34 @@ import androidx.compose.ui.graphics.Color
 object FlowPalettes {
     private val palettes: Map<ThemeMode, PalettePair> =
         mapOf(
+            ThemeMode.FROST_GLASS to
+                PalettePair(
+                    id = "frost-glass",
+                    light =
+                        PaletteSeed(
+                            primary = Color(0xFF006494),
+                            onPrimary = Color(0xFFFFFFFF),
+                            secondary = Color(0xFF4A6580),
+                            background = Color(0xFFEEF5FC),
+                            surface = Color(0xFFDFECFA),
+                            onSurface = Color(0xFF0E1B2B),
+                            onSurfaceVariant = Color(0xFF465B73),
+                            outline = Color(0xFFB7CDE2),
+                            error = Color(0xFFBA1A1A),
+                        ),
+                    dark =
+                        PaletteSeed(
+                            primary = Color(0xFF7BE3FF),
+                            onPrimary = Color(0xFF002433),
+                            secondary = Color(0xFF9EB8D8),
+                            background = Color(0xFF070C17),
+                            surface = Color(0xFF10192B),
+                            onSurface = Color(0xFFF2F7FF),
+                            onSurfaceVariant = Color(0xFFB4C6DF),
+                            outline = Color(0xFF334B69),
+                            error = Color(0xFFFF6B7A),
+                        ),
+                ),
             ThemeMode.DARK to
                 PalettePair(
                     id = "default",

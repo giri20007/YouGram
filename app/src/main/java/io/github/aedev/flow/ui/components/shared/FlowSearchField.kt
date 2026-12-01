@@ -61,6 +61,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import io.github.aedev.flow.R
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.frostGlassBorder
 import kotlinx.coroutines.flow.drop
 
 /**
@@ -92,13 +94,20 @@ fun FlowSearchField(
     var keyboardRequested by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val shape = MaterialTheme.shapes.extraLarge
+    val frostGlass = LocalFrostGlassEnabled.current
     Surface(
         modifier =
             modifier
                 .height(PillHeight)
                 .then(if (dpad) Modifier.indication(interactionSource, ripple(focusRingShape = shape)) else Modifier),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color =
+            if (frostGlass) {
+                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.56f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+        border = if (frostGlass) frostGlassBorder(strong = false) else null,
     ) {
         Row(
             modifier =

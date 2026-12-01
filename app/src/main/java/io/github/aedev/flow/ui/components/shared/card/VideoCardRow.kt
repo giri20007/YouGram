@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +17,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.shared.videoMetadataLine
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 import io.github.aedev.flow.ui.theme.cardTitleSmall
+import io.github.aedev.flow.ui.theme.frostGlassCard
 
 /** Thumbnail on the left, details on the right: lists, side panes and search rows. */
 @Composable
@@ -36,16 +39,33 @@ internal fun VideoCardRow(
     // A negative count is the older "no count reported" sentinel; a row that declares itself
     // upcoming counts too. The badge and the metadata line read the same answer.
     val isUpcomingRow = video.isUpcoming || video.viewCount < 0L
+    val frostGlass = LocalFrostGlassEnabled.current
+    val frostRowShape = RoundedCornerShape(18.dp)
 
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .videoCardClickable(state, onClick)
-                .padding(
-                    start = inset,
-                    top = VideoCardDefaults.RowVerticalPadding,
-                    bottom = VideoCardDefaults.RowVerticalPadding,
+                .then(
+                    if (frostGlass) {
+                        Modifier
+                            .padding(horizontal = inset, vertical = 4.dp)
+                            .frostGlassCard(shape = frostRowShape)
+                            .videoCardClickable(state, onClick)
+                            .padding(
+                                start = 8.dp,
+                                top = 8.dp,
+                                bottom = 8.dp,
+                            )
+                    } else {
+                        Modifier
+                            .videoCardClickable(state, onClick)
+                            .padding(
+                                start = inset,
+                                top = VideoCardDefaults.RowVerticalPadding,
+                                bottom = VideoCardDefaults.RowVerticalPadding,
+                            )
+                    },
                 ),
     ) {
         VideoCardThumbnail(

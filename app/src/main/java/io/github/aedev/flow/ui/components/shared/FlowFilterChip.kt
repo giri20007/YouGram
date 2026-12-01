@@ -13,10 +13,14 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.frostGlassBorder
 
 /**
  * The single filter chip for every surface: home feed chips, search filters, browse tabs,
@@ -25,12 +29,26 @@ import androidx.compose.ui.text.style.TextOverflow
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+private fun frostChipColors(): SelectableChipColors =
+    FilterChipDefaults.filterChipColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.44f),
+        labelColor = MaterialTheme.colorScheme.onSurface,
+        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
+        selectedLabelColor = MaterialTheme.colorScheme.primary,
+        selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
+        selectedTrailingIconColor = MaterialTheme.colorScheme.primary,
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
 fun FlowFilterChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val frostGlass = LocalFrostGlassEnabled.current
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -42,6 +60,8 @@ fun FlowFilterChip(
             )
         },
         shapes = FilterChipDefaults.shapes(),
+        colors = if (frostGlass) frostChipColors() else FilterChipDefaults.filterChipColors(),
+        border = if (frostGlass) frostGlassBorder(strong = selected) else FilterChipDefaults.filterChipBorder(enabled = true, selected = selected),
         modifier = modifier,
     )
 }
@@ -58,6 +78,7 @@ fun FlowDropdownFilterChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val frostGlass = LocalFrostGlassEnabled.current
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -69,6 +90,8 @@ fun FlowDropdownFilterChip(
             )
         },
         shapes = FilterChipDefaults.shapes(),
+        colors = if (frostGlass) frostChipColors() else FilterChipDefaults.filterChipColors(),
+        border = if (frostGlass) frostGlassBorder(strong = selected) else FilterChipDefaults.filterChipBorder(enabled = true, selected = selected),
         modifier = modifier,
         trailingIcon = {
             Icon(

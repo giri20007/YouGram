@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,7 @@ import io.github.aedev.flow.ui.components.shared.FlowEmptyState
 import io.github.aedev.flow.ui.components.shared.FlowMaxContentWidth
 import io.github.aedev.flow.ui.components.shared.MediaKind
 import io.github.aedev.flow.ui.components.stats.RecapEntryCard
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 import java.time.format.TextStyle
 
 private val ListVerticalPadding = 12.dp
@@ -98,7 +100,9 @@ fun LibraryScreen(
         }
     }
 
+    val frostGlass = LocalFrostGlassEnabled.current
     Scaffold(
+        containerColor = if (frostGlass) Color.Transparent else MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp),
         topBar = { FlowTopBar(title = stringResource(R.string.library)) },
     ) { padding ->
@@ -108,7 +112,7 @@ fun LibraryScreen(
                 modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(MaterialTheme.colorScheme.background),
+                    .background(if (frostGlass) Color.Transparent else MaterialTheme.colorScheme.background),
             contentPadding = PaddingValues(top = ListVerticalPadding, bottom = flowBottomContentPadding(ListVerticalPadding)),
             verticalArrangement = Arrangement.spacedBy(ShelfSpacing),
         ) {

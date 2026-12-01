@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.videoplayer.controls
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -8,11 +10,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 import io.github.aedev.flow.ui.theme.PlayerScrimAffordance
 import io.github.aedev.flow.ui.theme.PlayerScrimContent
 
@@ -37,6 +42,27 @@ internal fun PlayerPillIconButton(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val haptics = LocalHapticFeedback.current
+    val frostGlass = LocalFrostGlassEnabled.current
+    val resolvedContainer =
+        if (frostGlass && containerColor == PlayerScrimAffordance) {
+            Color.Black.copy(alpha = 0.36f)
+        } else {
+            containerColor
+        }
+    val glassRimModifier =
+        if (frostGlass) {
+            Modifier.border(
+                BorderStroke(
+                    1.dp,
+                    Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.36f), Color.White.copy(alpha = 0.08f)),
+                    ),
+                ),
+                CircleShape,
+            )
+        } else {
+            Modifier
+        }
     FilledIconButton(
         onClick = {
             haptic?.let(haptics::performHapticFeedback)
@@ -45,10 +71,10 @@ internal fun PlayerPillIconButton(
         shapes = IconButtonDefaults.shapes(),
         colors =
             IconButtonDefaults.filledIconButtonColors(
-                containerColor = containerColor,
+                containerColor = resolvedContainer,
                 contentColor = contentColor,
             ),
-        modifier = modifier.size(buttonSize),
+        modifier = modifier.size(buttonSize).then(glassRimModifier),
         interactionSource = interactionSource,
     ) {
         Icon(

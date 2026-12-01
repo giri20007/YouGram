@@ -1,6 +1,7 @@
 package io.github.aedev.flow.ui.components.videoplayer
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -72,7 +73,14 @@ import io.github.aedev.flow.ui.components.shared.rememberMediaMiniBarSwipeHandle
 import io.github.aedev.flow.ui.components.videoplayer.motion.playerOpenSpringSpec
 import io.github.aedev.flow.ui.components.videoplayer.motion.withSteadyFrames
 import io.github.aedev.flow.ui.screens.player.state.hasVisibleQueue
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.LocalFrostHazeState
 import io.github.aedev.flow.ui.theme.PlayerGround
+import io.github.aedev.flow.ui.theme.frostGlassBorder
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -197,8 +205,16 @@ internal fun VideoBackgroundBar(
         }
     }
 
-    val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val frostGlass = LocalFrostGlassEnabled.current
+    val frostHazeState = LocalFrostHazeState.current
+    val surfaceColor =
+        if (frostGlass) {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.56f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        }
     val expandedColor = MaterialTheme.colorScheme.background
+    val frostBorder = if (frostGlass) frostGlassBorder(strong = true) else null
 
     Box(
         modifier =
@@ -302,9 +318,33 @@ internal fun VideoBackgroundBar(
                         shape = RoundedCornerShape(current.cornerRadiusPx)
                         clip = true
                         shadowElevation = lerp(shadowPx, 0f, expand.value.coerceIn(0f, 1f))
-                    }.drawBehind {
+                    }.then(
+                        if (frostGlass && frostHazeState != null && !isExpanding) {
+                            Modifier.hazeBlur(
+                                input = HazeInput.Sources(frostHazeState),
+                                style =
+                                    HazeBlurStyle {
+                                        blurEnabled(true)
+                                        blurRadius(22.dp)
+                                        noiseFactor(0.055f)
+                                        backgroundColor(surfaceColor)
+                                    },
+                                performanceMode = HazePerformanceMode.Balanced,
+                            )
+                        } else {
+                            Modifier
+                        },
+                    ).then(
+                        if (frostBorder != null && !isExpanding) {
+                            Modifier.border(frostBorder, RoundedCornerShape(MediaMiniBarDefaults.CornerRadius))
+                        } else {
+                            Modifier
+                        },
+                    ).drawBehind {
                         val grown = expand.value.coerceIn(0f, 1f)
-                        drawRect(lerp(surfaceColor, expandedColor, grown))
+                        if (!frostGlass || frostHazeState == null || isExpanding) {
+                            drawRect(lerp(surfaceColor, expandedColor, grown))
+                        }
                         // The player's ground draws the status bar strip in this colour; matching it
                         // makes the hand-off invisible there too.
                         drawRect(

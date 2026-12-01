@@ -6,9 +6,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
 
 /**
  * Shared look of every non-player top bar.
@@ -28,14 +30,16 @@ object FlowTopBarDefaults {
      */
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    internal fun colors(): TopAppBarColors =
-        TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.surface,
+    internal fun colors(): TopAppBarColors {
+        val frostGlass = LocalFrostGlassEnabled.current
+        return TopAppBarDefaults.topAppBarColors(
+            containerColor = if (frostGlass) Color.Transparent else MaterialTheme.colorScheme.background,
+            scrolledContainerColor = if (frostGlass) Color.Transparent else MaterialTheme.colorScheme.surface,
             titleContentColor = MaterialTheme.colorScheme.onBackground,
             navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
 
     val titleStyle: TextStyle
         @Composable get() = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)

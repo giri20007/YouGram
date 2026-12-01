@@ -13,9 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.aedev.flow.R
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.LocalInsideFrostHeader
+import io.github.aedev.flow.ui.theme.frostGlassPanel
 
 /**
  * Which screens show the app-shell actions ([FlowGlobalActions]).
@@ -94,8 +98,21 @@ fun FlowTopBar(
             FlowGlobalActionsMode.Auto -> onBack == null
         }
 
+    val frostStandalone = LocalFrostGlassEnabled.current && !LocalInsideFrostHeader.current
+
     TopAppBar(
-        modifier = modifier,
+        modifier =
+            modifier.then(
+                if (frostStandalone) {
+                    Modifier.frostGlassPanel(
+                        shape = RectangleShape,
+                        surfaceAlpha = 0.54f,
+                        strongBorder = false,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         title = title,
         navigationIcon = {
             when {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.BottomAppBarState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -38,8 +40,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.ui.LocalStatusBarHero
 import io.github.aedev.flow.ui.components.layout.navigation.flowUsesNavigationRail
+import io.github.aedev.flow.ui.theme.LocalFrostGlassEnabled
+import io.github.aedev.flow.ui.theme.LocalInsideFrostHeader
+import io.github.aedev.flow.ui.theme.frostGlassPanel
 import io.github.aedev.flow.ui.theme.statusBarScrim
 import io.github.aedev.flow.ui.utils.rememberTouchExplorationEnabled
 import kotlin.math.roundToInt
@@ -118,6 +124,8 @@ fun FlowScrollAwayLayout(
         if (headerHeightPx > 0) with(density) { headerHeightPx.toDp() } else statusBarTop + TopAppBarDefaults.TopAppBarExpandedHeight
     val scrim = MaterialTheme.colorScheme.statusBarScrim
     val ground = MaterialTheme.colorScheme.background
+    val frostGlass = LocalFrostGlassEnabled.current
+    val headerShape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)
 
     Box(
         modifier =
@@ -138,10 +146,22 @@ fun FlowScrollAwayLayout(
                         headerHeightPx = size.height
                         state.barState.heightOffsetLimit = -size.height.toFloat()
                     }.offset { IntOffset(0, state.barState.heightOffset.roundToInt()) }
-                    .background(ground),
+                    .then(
+                        if (frostGlass) {
+                            Modifier.frostGlassPanel(
+                                shape = headerShape,
+                                surfaceAlpha = 0.56f,
+                                strongBorder = true,
+                            )
+                        } else {
+                            Modifier.background(ground)
+                        },
+                    ),
         ) {
             Spacer(Modifier.height(statusBarTop))
-            header()
+            CompositionLocalProvider(LocalInsideFrostHeader provides frostGlass) {
+                header()
+            }
         }
     }
 }
